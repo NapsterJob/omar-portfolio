@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omar Azal — Ingénieur Chimiste</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #0d3d2b;
+    --green-mid: #1c5c46;
+    --green-sage: #2e8060;
+    --green-light: #5aab85;
+    --green-pale: #c8e8d8;
+    --cream: #f5f0e8;
+    --cream-dark: #ece5d5;
+    --ink: #1a1a14;
+    --ink-mid: #3a3a30;
+    --ink-light: #7a7a68;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--cream);
+    color: var(--ink);
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* CURSOR */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--green-sage);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--green-sage);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* NOISE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.4rem 3rem;
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.15em;
+    color: var(--green-mid); text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-mid); text-decoration: none; transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--green-sage); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    position: relative; overflow: hidden;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 8rem 3rem 5rem;
+    position: relative; z-index: 2;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--green-sage); margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-name {
+    font-size: clamp(4rem, 8vw, 7rem); font-weight: 300;
+    line-height: 0.92; letter-spacing: -0.02em; color: var(--green-deep);
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-name em { font-style: italic; color: var(--green-sage); }
+  .hero-desc {
+    margin-top: 2rem; font-size: 1.05rem; font-weight: 300;
+    line-height: 1.7; color: var(--ink-mid); max-width: 380px;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-contacts {
+    margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0.4rem;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .hero-contacts a {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    color: var(--ink-light); text-decoration: none; letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+  .hero-contacts a:hover { color: var(--green-sage); }
+
+  .hero-right {
+    position: relative; overflow: hidden;
+    background: var(--green-deep);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-molecule {
+    opacity: 0; animation: fadeIn 1.2s 0.6s forwards;
+    width: 80%; max-width: 440px;
+  }
+  .hero-molecule svg { animation: rotateSlow 50s linear infinite; }
+
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 3rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    opacity: 0; animation: fadeUp 0.8s 1.2s forwards;
+  }
+  .hero-scroll span {
+    font-family: 'DM Mono', monospace; font-size: 0.58rem;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-light);
+  }
+  .scroll-line {
+    width: 40px; height: 1px; background: var(--green-sage);
+    animation: expandLine 1s 1.5s both;
+  }
+
+  /* SECTIONS */
+  section { padding: 7rem 3rem; position: relative; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--green-sage); margin-bottom: 3rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--green-pale); max-width: 120px;
+  }
+
+  /* FORMATION */
+  #formation { background: var(--green-deep); }
+  #formation .section-label { color: var(--green-light); }
+  #formation .section-label::after { background: var(--green-mid); }
+
+  .formation-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px; background: var(--green-mid);
+    border: 1px solid var(--green-mid);
+  }
+  .formation-card {
+    background: var(--green-deep); padding: 2.5rem 2rem;
+    position: relative; overflow: hidden; transition: background 0.4s;
+  }
+  .formation-card:hover { background: #0f4a36; }
+  .formation-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 0; background: var(--green-light); transition: height 0.4s;
+  }
+  .formation-card:hover::before { height: 100%; }
+  .formation-year {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.15em; color: var(--green-light); margin-bottom: 1rem;
+  }
+  .formation-title {
+    font-size: 1.1rem; font-weight: 400; line-height: 1.4;
+    color: var(--cream); margin-bottom: 0.4rem;
+  }
+  .formation-school {
+    font-size: 0.82rem; font-style: italic;
+    color: var(--green-light); margin-bottom: 1rem;
+  }
+  .formation-desc { font-size: 0.82rem; line-height: 1.65; color: rgba(245,240,232,0.55); }
+
+  /* COMPETENCES */
+  #competences { background: var(--cream-dark); }
+
+  .skills-layout {
+    display: grid; grid-template-columns: 1fr 2fr;
+    gap: 5rem; align-items: start;
+  }
+  .skills-intro { position: sticky; top: 8rem; }
+  .skills-intro h2 {
+    font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 300;
+    line-height: 1.1; color: var(--green-deep);
+  }
+  .skills-intro h2 em { font-style: italic; color: var(--green-sage); }
+  .skills-intro p { margin-top: 1.5rem; font-size: 0.95rem; line-height: 1.7; color: var(--ink-mid); }
+
+  .skills-list { display: flex; flex-direction: column; }
+  .skill-row {
+    display: grid; grid-template-columns: 180px 1fr; gap: 2rem;
+    align-items: start; padding: 1.8rem 0;
+    border-bottom: 1px solid var(--green-pale); transition: padding-left 0.3s;
+  }
+  .skill-row:first-child { border-top: 1px solid var(--green-pale); }
+  .skill-row:hover { padding-left: 0.5rem; }
+  .skill-cat {
+    font-family: 'DM Mono', monospace; font-size: 0.63rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--green-sage); padding-top: 0.15rem;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .skill-tag {
+    font-family: 'DM Mono', monospace; font-size: 0.63rem;
+    padding: 0.3rem 0.7rem; border: 1px solid var(--green-pale);
+    color: var(--ink-mid); letter-spacing: 0.04em; transition: all 0.3s;
+  }
+  .skill-tag:hover { background: var(--green-mid); color: var(--cream); border-color: var(--green-mid); }
+
+  /* PROJETS */
+  #projets { background: var(--cream); }
+
+  .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .project-card {
+    border: 1px solid var(--green-pale); padding: 2rem;
+    position: relative; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .project-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(13,61,43,0.1); }
+  .project-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+  }
+  .project-card:hover::after { transform: scaleX(1); }
+  .project-num {
+    font-family: 'DM Mono', monospace; font-size: 0.55rem;
+    letter-spacing: 0.2em; color: var(--green-light); margin-bottom: 1.2rem;
+  }
+  .project-title { font-size: 1.1rem; font-weight: 400; color: var(--green-deep); margin-bottom: 0.3rem; line-height: 1.3; }
+  .project-sub { font-size: 0.78rem; font-style: italic; color: var(--ink-light); margin-bottom: 1rem; }
+  .project-desc { font-size: 0.84rem; line-height: 1.65; color: var(--ink-mid); margin-bottom: 1.2rem; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .project-tag {
+    font-family: 'DM Mono', monospace; font-size: 0.58rem;
+    padding: 0.2rem 0.5rem; background: var(--green-pale); color: var(--green-mid);
+  }
+
+  /* LANGUES */
+  #langues { background: var(--green-deep); padding: 5rem 3rem; }
+  #langues .section-label { color: var(--green-light); }
+  #langues .section-label::after { background: var(--green-mid); }
+  .langues-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--green-mid); border: 1px solid var(--green-mid);
+  }
+  .langue-card {
+    background: var(--green-deep); padding: 2.5rem 2rem;
+    text-align: center; transition: background 0.3s;
+  }
+  .langue-card:hover { background: #0f4a36; }
+  .langue-name { font-size: 1.7rem; font-weight: 300; color: var(--cream); margin-bottom: 0.5rem; }
+  .langue-level {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--green-light);
+  }
+
+  /* INTERETS */
+  #interets { background: var(--cream-dark); padding: 5rem 3rem; }
+  .interets-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+  .interet-item {
+    font-size: 1.35rem; font-weight: 300; font-style: italic;
+    color: var(--green-deep); padding: 0.8rem 1.8rem;
+    border: 1px solid var(--green-pale); transition: all 0.3s;
+  }
+  .interet-item:hover { background: var(--green-mid); color: var(--cream); border-color: var(--green-mid); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink); color: var(--cream); padding: 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-name { font-size: 1.5rem; font-weight: 300; }
+  .footer-name em { font-style: italic; color: var(--green-light); }
+  footer p {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.1em; color: rgba(245,240,232,0.35);
+  }
+  footer a { color: rgba(245,240,232,0.35); text-decoration: none; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); } to { transform: rotate(360deg); }
+  }
+  @keyframes expandLine {
+    from { width: 0; } to { width: 40px; }
+  }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    #hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .skills-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .langues-grid { grid-template-columns: 1fr; }
+    nav { padding: 1rem 1.5rem; }
+    section { padding: 5rem 1.5rem; }
+    .hero-left { padding: 7rem 1.5rem 4rem; }
+    .skill-row { grid-template-columns: 1fr; gap: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">OA — Portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#formation">Formation</a></li>
+    <li><a href="#competences">Compétences</a></li>
+    <li><a href="#projets">Projets</a></li>
+    <li><a href="#langues">Langues</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Étudiant Ingénieur · Errachidia, Maroc</div>
+    <h1 class="hero-name">Omar<br><em>Azal</em></h1>
+    <p class="hero-desc">
+      Passionné par les procédés industriels, l'analyse instrumentale et le contrôle qualité. À la recherche d'un stage pour transformer la rigueur scientifique en impact concret.
+    </p>
+    <div class="hero-contacts">
+      <a href="mailto:omarazal55@gmail.com">✉&ensp;omarazal55@gmail.com</a>
+      <a href="tel:+212616372794">☎&ensp;+212 616 372 794</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-molecule">
+      <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="200" y1="200" x2="200" y2="80"  stroke="#2e8060" stroke-width="1.5" opacity="0.7"/>
+        <line x1="200" y1="200" x2="310" y2="265" stroke="#2e8060" stroke-width="1.5" opacity="0.7"/>
+        <line x1="200" y1="200" x2="90"  y2="265" stroke="#2e8060" stroke-width="1.5" opacity="0.7"/>
+        <line x1="200" y1="80"  x2="310" y2="265" stroke="#5aab85" stroke-width="1"   opacity="0.25"/>
+        <line x1="310" y1="265" x2="90"  y2="265" stroke="#5aab85" stroke-width="1"   opacity="0.25"/>
+        <line x1="90"  y1="265" x2="200" y2="80"  stroke="#5aab85" stroke-width="1"   opacity="0.25"/>
+        <line x1="200" y1="80"  x2="160" y2="28"  stroke="#1c5c46" stroke-width="1"   opacity="0.5"/>
+        <line x1="200" y1="80"  x2="252" y2="28"  stroke="#1c5c46" stroke-width="1"   opacity="0.5"/>
+        <line x1="310" y1="265" x2="372" y2="244" stroke="#1c5c46" stroke-width="1"   opacity="0.5"/>
+        <line x1="310" y1="265" x2="358" y2="322" stroke="#1c5c46" stroke-width="1"   opacity="0.5"/>
+        <line x1="90"  y1="265" x2="28"  y2="244" stroke="#1c5c46" stroke-width="1"   opacity="0.5"/>
+        <line x1="90"  y1="265" x2="42"  y2="322" stroke="#1c5c46" stroke-width="1"   opacity="0.5"/>
+        <circle cx="200" cy="200" r="90"  stroke="#2e8060" stroke-width="0.5" stroke-dasharray="4 7" opacity="0.15"/>
+        <circle cx="200" cy="200" r="150" stroke="#2e8060" stroke-width="0.5" stroke-dasharray="3 9" opacity="0.08"/>
+        <circle cx="200" cy="200" r="22" fill="#0d3d2b"/>
+        <circle cx="200" cy="200" r="17" fill="#1c5c46"/>
+        <circle cx="200" cy="80"  r="16" fill="#0d3d2b"/>
+        <circle cx="200" cy="80"  r="12" fill="#2e8060"/>
+        <circle cx="310" cy="265" r="16" fill="#0d3d2b"/>
+        <circle cx="310" cy="265" r="12" fill="#2e8060"/>
+        <circle cx="90"  cy="265" r="16" fill="#0d3d2b"/>
+        <circle cx="90"  cy="265" r="12" fill="#2e8060"/>
+        <circle cx="160" cy="28"  r="8" fill="#5aab85" opacity="0.8"/>
+        <circle cx="252" cy="28"  r="8" fill="#5aab85" opacity="0.8"/>
+        <circle cx="372" cy="244" r="8" fill="#5aab85" opacity="0.8"/>
+        <circle cx="358" cy="322" r="8" fill="#5aab85" opacity="0.8"/>
+        <circle cx="28"  cy="244" r="8" fill="#5aab85" opacity="0.8"/>
+        <circle cx="42"  cy="322" r="8" fill="#5aab85" opacity="0.8"/>
+        <text x="200" y="204" font-family="Georgia" font-size="11" fill="#c8e8d8" text-anchor="middle" dominant-baseline="middle">C</text>
+        <text x="200" y="80"  font-family="Georgia" font-size="10" fill="#c8e8d8" text-anchor="middle" dominant-baseline="middle">O</text>
+        <text x="310" y="265" font-family="Georgia" font-size="10" fill="#c8e8d8" text-anchor="middle" dominant-baseline="middle">H</text>
+        <text x="90"  y="265" font-family="Georgia" font-size="10" fill="#c8e8d8" text-anchor="middle" dominant-baseline="middle">N</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Défiler</span>
+  </div>
+</section>
+
+<!-- FORMATION -->
+<section id="formation">
+  <div class="section-label">01 — Formation</div>
+  <div class="formation-grid reveal">
+    <div class="formation-card">
+      <div class="formation-year">2025 — Présent</div>
+      <div class="formation-title">Cycle d'Ingénieur<br>Génie Chimique & Procédés</div>
+      <div class="formation-school">FST Errachidia</div>
+      <div class="formation-desc">Conception et optimisation des procédés chimiques industriels. Génie des réactions, transferts de matière et de chaleur, simulation de procédés.</div>
+    </div>
+    <div class="formation-card">
+      <div class="formation-year">2024 — 2025</div>
+      <div class="formation-title">Licence Sciences & Techniques<br>Chimie Appliquée</div>
+      <div class="formation-school">FST Errachidia</div>
+      <div class="formation-desc">Procédés industriels, contrôle qualité, analyse instrumentale. HPLC, spectroscopie IR/UV, gestion de projet HSE.</div>
+    </div>
+    <div class="formation-card">
+      <div class="formation-year">2022 — 2024</div>
+      <div class="formation-title">DEUST<br>Biologie · Chimie · Géologie</div>
+      <div class="formation-school">FST Errachidia</div>
+      <div class="formation-desc">Formation pluridisciplinaire aux sciences de la matière, de la vie et de la Terre. Chromatographie, solutions, sorties géologiques.</div>
+    </div>
+    <div class="formation-card">
+      <div class="formation-year">2021 — 2022</div>
+      <div class="formation-title">Baccalauréat Scientifique<br>Option Sciences Physiques</div>
+      <div class="formation-school">Lycée Ibn Tahir, Errachidia</div>
+      <div class="formation-desc">Mention obtenue. Solides bases en physique-chimie et mathématiques.</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETENCES -->
+<section id="competences">
+  <div class="section-label">02 — Compétences</div>
+  <div class="skills-layout">
+    <div class="skills-intro reveal">
+      <h2>Savoir-<em>faire</em><br>technique</h2>
+      <p>Des compétences forgées en laboratoire, au croisement de la théorie et de la pratique industrielle.</p>
+    </div>
+    <div class="skills-list reveal">
+      <div class="skill-row">
+        <div class="skill-cat">Analyses Instrumentales</div>
+        <div class="skill-tags">
+          <span class="skill-tag">HPLC</span>
+          <span class="skill-tag">Spectroscopie UV-Vis</span>
+          <span class="skill-tag">Spectroscopie IR</span>
+          <span class="skill-tag">Titrages volumétriques</span>
+          <span class="skill-tag">Gravimétrie</span>
+        </div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-cat">Synthèse & Formulation</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Synthèse organique</span>
+          <span class="skill-tag">Gels & émulsions</span>
+          <span class="skill-tag">Préparation de solutions</span>
+          <span class="skill-tag">Distillation</span>
+        </div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-cat">Normes & Qualité</div>
+        <div class="skill-tags">
+          <span class="skill-tag">BPL</span>
+          <span class="skill-tag">HSE</span>
+          <span class="skill-tag">Contrôle qualité</span>
+          <span class="skill-tag">Laboratoire de recherche</span>
+        </div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-cat">Logiciels</div>
+        <div class="skill-tags">
+          <span class="skill-tag">ChemDraw</span>
+          <span class="skill-tag">Word</span>
+          <span class="skill-tag">PowerPoint</span>
+          <span class="skill-tag">Excel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJETS -->
+<section id="projets">
+  <div class="section-label">03 — Projets Académiques</div>
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-num">01 / 2024</div>
+      <div class="project-title">Analyse HPLC de mélanges organiques</div>
+      <div class="project-sub">Chimie Analytique — FST Errachidia</div>
+      <div class="project-desc">Séparation et identification de composés organiques par chromatographie en phase inverse. Exploitation des chromatogrammes et calcul des facteurs de rétention.</div>
+      <div class="project-tags">
+        <span class="project-tag">HPLC</span>
+        <span class="project-tag">Phase inverse</span>
+        <span class="project-tag">Analyse quantitative</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-num">02 / 2023</div>
+      <div class="project-title">Synthèse d'un ester & formulation d'émulsion</div>
+      <div class="project-sub">Chimie Organique — FST Errachidia</div>
+      <div class="project-desc">Réaction d'estérification, purification par distillation et extraction liquide-liquide. Formulation d'une émulsion huile/eau et évaluation de sa stabilité.</div>
+      <div class="project-tags">
+        <span class="project-tag">Synthèse organique</span>
+        <span class="project-tag">Distillation</span>
+        <span class="project-tag">Émulsion</span>
+        <span class="project-tag">BPL</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-num">03 / 2023</div>
+      <div class="project-title">Identification minéralogique — terrain</div>
+      <div class="project-sub">Géologie de terrain — FST Errachidia</div>
+      <div class="project-desc">Collecte et identification macroscopique de roches et minéraux. Rédaction d'un rapport d'analyse minéralogique complet avec fiches descriptives.</div>
+      <div class="project-tags">
+        <span class="project-tag">Minéralogie</span>
+        <span class="project-tag">Terrain</span>
+        <span class="project-tag">Rapport scientifique</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LANGUES -->
+<section id="langues">
+  <div class="section-label">04 — Langues</div>
+  <div class="langues-grid reveal">
+    <div class="langue-card">
+      <div class="langue-name">العربية</div>
+      <div class="langue-level">Langue maternelle</div>
+    </div>
+    <div class="langue-card">
+      <div class="langue-name">Français</div>
+      <div class="langue-level">Courant</div>
+    </div>
+    <div class="langue-card">
+      <div class="langue-name">English</div>
+      <div class="langue-level">Intermédiaire</div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERETS -->
+<section id="interets">
+  <div class="section-label">05 — Intérêts</div>
+  <div class="interets-row reveal">
+    <div class="interet-item">Voyages</div>
+    <div class="interet-item">Lecture scientifique</div>
+    <div class="interet-item">Trading</div>
+    <div class="interet-item">Sport</div>
+    <div class="interet-item">Musculation</div>
+    <div class="interet-item">Chimie expérimentale</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-name">Omar <em>Azal</em></div>
+  <p>Génie Chimique & Procédés · FST Errachidia · 2025</p>
+  <p><a href="mailto:omarazal55@gmail.com">omarazal55@gmail.com</a></p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+  });
+
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    requestAnimationFrame(animRing);
+  })();
+
+  document.querySelectorAll('a, .skill-tag, .project-card, .formation-card, .interet-item, .langue-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '16px'; cursor.style.height = '16px';
+      cursor.style.background = '#5aab85';
+      ring.style.width = '56px'; ring.style.height = '56px';
+      ring.style.opacity = '0.25';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '8px'; cursor.style.height = '8px';
+      cursor.style.background = '#2e8060';
+      ring.style.width = '36px'; ring.style.height = '36px';
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
